@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="kursovaya_opia.vcxproj" />
+  <Project Path="kursovaya_opia.vcxproj" Id="0c515535-0d12-409a-8de2-3bd32f2f8fca" />
 </Solution>

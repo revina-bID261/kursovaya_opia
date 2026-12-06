@@ -80,7 +80,15 @@ double funcV(double x)
 
 void tabulation_V(double xn, double k, double h)
 {
+    int choice;
     int peremennaya = 0;
+    printf("Выберите вариант интервала:\n");
+    printf("1. (Xn , Xk)\n");
+    printf("2. [Xn , Xk)\n");
+    printf("3. (Xn , Xk]\n");
+    printf("4. [Xn , Xk]\n");
+    scanf("%d", &choice);
+
     int dlina = (int)((k - xn) / h) + 1;
     double* tablista = (double*)malloc(dlina * sizeof(double));
     if (tablista == NULL) {
@@ -91,10 +99,33 @@ void tabulation_V(double xn, double k, double h)
         free(tablista);
         return;
     }
-    for (double i = xn; i < k; i = i + h) {
-        tablista_2[peremennaya] = funcV(i);
-        tablista[peremennaya] = i;
-        peremennaya++;
+    if (choice == 1) {
+        for (double i = xn + h; i < k; i = i + h) {
+            tablista_2[peremennaya] = funcV(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn; i < k; i = i + h) {
+            tablista_2[peremennaya] = funcV(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn + h; i <= k; i = i + h) {
+            tablista_2[peremennaya] = funcV(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn; i <= k; i = i + h) {
+            tablista_2[peremennaya] = funcV(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
     }
     printf("Значение Х ");
     for (int i = 0; i < dlina - 1; i++) {
@@ -112,7 +143,14 @@ void tabulation_V(double xn, double k, double h)
 
 void tabulation_Y(double xn, double k, double h)
 {
+    int choice;
     int peremennaya = 0;
+    printf("Выберите вариант интервала:\n");
+    printf("1. (Xn , Xk)\n");
+    printf("2. [Xn , Xk)\n");
+    printf("3. (Xn , Xk]\n");
+    printf("4. [Xn , Xk]\n");
+    scanf("%d", &choice);
     int dlina = (int)((k - xn) / h) + 1;
     double* tablista = (double*)malloc(dlina * sizeof(double));
     if (tablista == NULL) {
@@ -123,10 +161,33 @@ void tabulation_Y(double xn, double k, double h)
         free(tablista);
         return;
     }
-    for (double i = xn; i < k; i = i + h) {
-        tablista_2[peremennaya] = funcY(i);
-        tablista[peremennaya] = i;
-        peremennaya++;
+    if (choice == 1) {
+        for (double i = xn + h; i < k; i = i + h) {
+            tablista_2[peremennaya] = funcY(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn; i < k; i = i + h) {
+            tablista_2[peremennaya] = funcY(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn + h; i <= k; i = i + h) {
+            tablista_2[peremennaya] = funcY(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
+    }
+    if (choice == 1) {
+        for (double i = xn; i <= k; i = i + h) {
+            tablista_2[peremennaya] = funcY(i);
+            tablista[peremennaya] = i;
+            peremennaya++;
+        }
     }
     printf("Значение Х ");
     for (int i = 0; i < dlina - 1; i++) {
