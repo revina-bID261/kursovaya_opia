@@ -88,18 +88,23 @@ double funcV(double x)
 
 int tabulation(char l)
 {
-    int choice;
+    int choice = 0;
     int peremennaya = 0;
     double xn = 0;
     double k = 0;
     double h = 0;
     int f = 0;
-    printf("Выберите вариант интервала:\n");
-    printf("1. (Xn , Xk)\n");
-    printf("2. [Xn , Xk)\n");
-    printf("3. (Xn , Xk]\n");
-    printf("4. [Xn , Xk]\n");
-    scanf("%d", &choice);
+    do {
+        printf("Выберите вариант интервала:\n");
+        printf("1. (Xn , Xk)\n");
+        printf("2. [Xn , Xk)\n");
+        printf("3. (Xn , Xk]\n");
+        printf("4. [Xn , Xk]\n");
+        scanf("%d", &choice);
+        if (!(choice == 1 || choice == 2 || choice == 3 || choice == 4)) {
+            printf("Неверный выбор\n");
+        }
+    } while (!(choice == 1 || choice == 2 || choice == 3 || choice == 4));
 
     do {
         printf("Введите х начальное\n");
@@ -214,7 +219,7 @@ int tabulation(char l)
         }
     }
     printf("Значение Х ");
-    for (int i = 0; i < dlina - 1; i++) {
+    for (int i = 0; i < peremennaya; i++) {
         printf("%10.4lf ", tablista[i]);
     }
     printf("\n");
@@ -224,7 +229,7 @@ int tabulation(char l)
     if (l == 'Y') {
         printf("Значение F2(x) ");
     }
-    for (int i = 0; i < dlina - 1; i++) {
+    for (int i = 0; i < peremennaya; i++) {
         printf("%6.4lf ", tablista_2[i]);
     }
     printf("\n");
@@ -233,75 +238,13 @@ int tabulation(char l)
     return 0;
 }
 
-int tabulation_Y(double xn, double k, double h)
-{
-    int choice;
-    int peremennaya = 0;
-    printf("Выберите вариант интервала:\n");
-    printf("1. (Xn , Xk)\n");
-    printf("2. [Xn , Xk)\n");
-    printf("3. (Xn , Xk]\n");
-    printf("4. [Xn , Xk]\n");
-    scanf("%d", &choice);
-    int dlina = (int)((k - xn) / h) + 1;
-    double* tablista = (double*)malloc(dlina * sizeof(double));
-    if (tablista == NULL) {
-        return;
-    }
-    double* tablista_2 = (double*)malloc(dlina * sizeof(double));
-    if (tablista_2 == NULL) {
-        free(tablista);
-        return;
-    }
-    if (choice == 1) {
-        for (double i = xn + h; i < k; i = i + h) {
-            tablista_2[peremennaya] = funcY(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
-        }
-    }
-    if (choice == 1) {
-        for (double i = xn; i < k; i = i + h) {
-            tablista_2[peremennaya] = funcY(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
-        }
-    }
-    if (choice == 1) {
-        for (double i = xn + h; i <= k; i = i + h) {
-            tablista_2[peremennaya] = funcY(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
-        }
-    }
-    if (choice == 1) {
-        for (double i = xn; i <= k; i = i + h) {
-            tablista_2[peremennaya] = funcY(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
-        }
-    }
-    printf("Значение Х ");
-    for (int i = 0; i < dlina - 1; i++) {
-        printf("%10.4lf ", tablista[i]);
-    }
-    printf("\n");
-    printf("Значение F2(x) ");
-    for (int i = 0; i < dlina - 1; i++) {
-        printf("%6.4lf ", tablista_2[i]);
-    }
-    printf("\n");
-    free(tablista);
-    free(tablista_2);
-}
-
 int graph()
 {
     int choice;
     double xn, xk, h;
     int num_points = 0;
-    double* x;
-    double* y;
+    double* x = NULL;
+    double* y = NULL;
 
     printf("Построение графика\n");
     printf("Выберите функцию:\n");
@@ -315,13 +258,31 @@ int graph()
     xk = keybord_input();
     printf("Введите шаг h: ");
     h = keybord_input();
+    if (h <= 0) {
+        printf("Ошибка: Шаг h должен быть больше 0.\n");
+        return 1;
+    }
+    if (xn > xk) {
+        printf("Ошибка: Начальное значение x должно быть меньше конечного.\n");
+        return 1;
+    }
 
     num_points = (int)((xk - xn) / h) + 1;
+
     if (num_points > GRAPH_WIDTH) {
         num_points = GRAPH_WIDTH;
+        h = (xk - xn) / (num_points - 1); 
     }
+
     x = (double*)malloc(num_points * sizeof(double));
     y = (double*)malloc(num_points * sizeof(double));
+
+    if (x == NULL || y == NULL) {
+        printf("Ошибка выделения памяти.\n");
+        if (x) free(x);
+        if (y) free(y);
+        return 1;
+    }
 
     for (int i = 0; i < num_points; i++) {
         x[i] = xn + i * h;
@@ -332,6 +293,7 @@ int graph()
             y[i] = funcY(x[i]);
         }
     }
+
     double ymin = y[0];
     double ymax = y[0];
     for (int i = 1; i < num_points; i++) {
@@ -352,13 +314,14 @@ int graph()
     switch (choice) {
     case 1:
         printf("График функции F2(x):\n");
-        printf("Диапазон X: [%.4f, %.4f], Диапазон Y: [%.4f, %.4f]\n\n", xn, xk, ymin, ymax);
         break;
     case 2:
         printf("График функции F1(x):\n");
-        printf("Диапазон X: [%.4f, %.4f], Диапазон Y: [%.4f, %.4f]\n\n", xn, xk, ymin, ymax);
         break;
     }
+    printf("Диапазон X: [%.4f, %.4f], Диапазон Y: [%.4f, %.4f]\n", xn, xk, ymin, ymax);
+    printf("Итоговый шаг: %.4f (точек: %d)\n\n", h, num_points);
+
     for (int row = GRAPH_HEIGHT; row >= 0; row--) {
         double y_level = ymin + (ymax - ymin) * row / GRAPH_HEIGHT;
         printf("%8.2f |", y_level);
@@ -369,7 +332,6 @@ int graph()
                 printf("*");
             }
             else {
-
                 int filled = 0;
                 if (col > 0) {
                     int prev_row = (int)(((y[col - 1] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
