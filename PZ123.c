@@ -15,9 +15,17 @@
 double keybord_input();
 double funcY(double x);
 double funcV(double x);
-void tabulation_V(double xn, double k, double h);
-void tabulation_Y(double xn, double k, double h);
-void graph();
+int tabulation_V(double xn, double k, double h);
+int tabulation_Y(double xn, double k, double h);
+int graph();
+int fix_x_calc();
+int h_x_calc();
+int n_x_calc();
+int write_file(char f);
+int write_V();
+int write_Y();
+double maximum();
+double find();
 
 
 double keybord_input()
@@ -78,16 +86,62 @@ double funcV(double x)
     return v;
 }
 
-void tabulation_V(double xn, double k, double h)
+int tabulation(char l)
 {
     int choice;
     int peremennaya = 0;
+    double xn = 0;
+    double k = 0;
+    double h = 0;
+    int f = 0;
     printf("Выберите вариант интервала:\n");
     printf("1. (Xn , Xk)\n");
     printf("2. [Xn , Xk)\n");
     printf("3. (Xn , Xk]\n");
     printf("4. [Xn , Xk]\n");
     scanf("%d", &choice);
+
+    do {
+        printf("Введите х начальное\n");
+        xn = keybord_input();
+        printf("Введите х конечное\n");
+        k = keybord_input();
+        printf("Введите шаг\n");
+        h = keybord_input();
+
+        if (choice == 1) {
+            if (((k - h) - (xn + h)) < 0) {
+                puts("Введены недопустимые границы интервала.");
+            }
+            else {
+                f = 1;
+            }
+        }
+        if (choice == 2) {
+            if (((k - h) - xn) < 0) {
+                puts("Введены недопустимые границы интервала.");
+            }
+            else {
+                f = 1;
+            }
+        }
+        if (choice == 3) {
+            if ((k - (xn + h)) < 0) {
+                puts("Введены недопустимые границы интервала.");
+            }
+            else {
+                f = 1;
+            }
+        }
+        if (choice == 4) {
+            if ((k - xn) < 0) {
+                puts("Введены недопустимые границы интервала.");
+            }
+            else {
+                f = 1;
+            }
+        }
+    } while (f != 1);
 
     int dlina = (int)((k - xn) / h) + 1;
     double* tablista = (double*)malloc(dlina * sizeof(double));
@@ -99,32 +153,64 @@ void tabulation_V(double xn, double k, double h)
         free(tablista);
         return;
     }
-    if (choice == 1) {
-        for (double i = xn + h; i < k; i = i + h) {
-            tablista_2[peremennaya] = funcV(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
+    if (l == 'V') {
+        if (choice == 1) {
+            for (double i = xn + h; i < k; i = i + h) {
+                tablista_2[peremennaya] = funcV(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
+        }
+        if (choice == 2) {
+            for (double i = xn; i < k; i = i + h) {
+                tablista_2[peremennaya] = funcV(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
+        }
+        if (choice == 3) {
+            for (double i = xn + h; i <= k; i = i + h) {
+                tablista_2[peremennaya] = funcV(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
+        }
+        if (choice == 4) {
+            for (double i = xn; i <= k; i = i + h) {
+                tablista_2[peremennaya] = funcV(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
         }
     }
-    if (choice == 1) {
-        for (double i = xn; i < k; i = i + h) {
-            tablista_2[peremennaya] = funcV(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
+    if (l == 'Y') {
+        if (choice == 1) {
+            for (double i = xn + h; i < k; i = i + h) {
+                tablista_2[peremennaya] = funcY(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
         }
-    }
-    if (choice == 1) {
-        for (double i = xn + h; i <= k; i = i + h) {
-            tablista_2[peremennaya] = funcV(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
+        if (choice == 2) {
+            for (double i = xn; i < k; i = i + h) {
+                tablista_2[peremennaya] = funcY(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
         }
-    }
-    if (choice == 1) {
-        for (double i = xn; i <= k; i = i + h) {
-            tablista_2[peremennaya] = funcV(i);
-            tablista[peremennaya] = i;
-            peremennaya++;
+        if (choice == 3) {
+            for (double i = xn + h; i <= k; i = i + h) {
+                tablista_2[peremennaya] = funcY(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
+        }
+        if (choice == 4) {
+            for (double i = xn; i <= k; i = i + h) {
+                tablista_2[peremennaya] = funcY(i);
+                tablista[peremennaya] = i;
+                peremennaya++;
+            }
         }
     }
     printf("Значение Х ");
@@ -132,16 +218,22 @@ void tabulation_V(double xn, double k, double h)
         printf("%10.4lf ", tablista[i]);
     }
     printf("\n");
-    printf("Значение F1(x) ");
+    if (l == 'V') {
+        printf("Значение F1(x) ");
+    }
+    if (l == 'Y') {
+        printf("Значение F2(x) ");
+    }
     for (int i = 0; i < dlina - 1; i++) {
         printf("%6.4lf ", tablista_2[i]);
     }
     printf("\n");
     free(tablista);
     free(tablista_2);
+    return 0;
 }
 
-void tabulation_Y(double xn, double k, double h)
+int tabulation_Y(double xn, double k, double h)
 {
     int choice;
     int peremennaya = 0;
@@ -203,7 +295,7 @@ void tabulation_Y(double xn, double k, double h)
     free(tablista_2);
 }
 
-void graph()
+int graph()
 {
     int choice;
     double xn, xk, h;
@@ -319,14 +411,26 @@ void graph()
 
     free(x);
     free(y);
+    return 0;
 }
 
-void fix_x_calc()
+int fix_x_calc()
 {
     int choicee;
-    double massiv_x[2];
-    double massiv_funcV[2];
-    double massiv_funcY[2];
+    puts("Введите количество значения аргументов х:");
+    int x = keybord_input();
+    double* massiv_x = (double*)malloc((int)x * sizeof(double));
+    if (massiv_x == NULL) {
+        return;
+    }
+    double* massiv_funcV = (double*)malloc((int)x * sizeof(double));
+    if (massiv_x == NULL) {
+        return;
+    }
+    double* massiv_funcY = (double*)malloc((int)x * sizeof(double));
+    if (massiv_x == NULL) {
+        return;
+    }
 
     printf("Выберите функцию\n");
     printf("1. V(x)\n");
@@ -334,43 +438,44 @@ void fix_x_calc()
     scanf("%d", &choicee);
     switch (choicee) {
     case 1:
-        printf("Введите 2 значения х\n");
-        for (int i = 0; i <= 1; i++) {
+        printf("Введите %d значения х\n", x);
+        for (int i = 0; i < x; i++) {
             massiv_x[i] = keybord_input();
             massiv_funcV[i] = funcV(massiv_x[i]);
         }
         printf("Значение Х ");
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < x; i++) {
             printf("%10.4lf ", massiv_x[i]);
         }
         printf("\n");
         printf("Значение F2(x) ");
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < x; i++) {
             printf("%6.4lf ", massiv_funcV[i]);
         }
         printf("\n");
         break;
     case 2:
-        printf("Введите 2 значения х\n");
-        for (int i = 0; i < 2; i++) {
+        printf("Введите %d значения х\n", x);
+        for (int i = 0; i < x; i++) {
             massiv_x[i] = keybord_input();
             massiv_funcY[i] = funcY(massiv_x[i]);
         }
         printf("Значение Х ");
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < x; i++) {
             printf("%10.4lf ", massiv_x[i]);
         }
         printf("\n");
         printf("Значение F2(x) ");
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < x; i++) {
             printf("%6.4lf ", massiv_funcY[i]);
         }
         printf("\n");
         break;
     }
+    return 0;
 }
 
-void h_x_calc()
+int h_x_calc()
 {
     int choice;
     double massivv_x[10];
@@ -426,6 +531,7 @@ void h_x_calc()
         printf("\n");
         break;
     }
+    return 0;
 }
 
 double rand_double(double min, double max) {
@@ -433,12 +539,15 @@ double rand_double(double min, double max) {
     return min + t * (max - min);
 }
 
-void n_x_calc()
+int n_x_calc()
 {
     int choice;
     double xmin = 0;
-    double nh = 0;
+    int nh = 0;
     double xmax = 0;
+    int f = 0;
+    double tmp = 0;
+    int cnt = 0;
 
     printf("Выберите функцию\n");
     printf("1. V(x)\n");
@@ -449,7 +558,15 @@ void n_x_calc()
         printf("Введите xmin, xmax и количество значений для расчета\n");
         xmin = keybord_input();
         xmax = keybord_input();
-        nh = keybord_input();
+        do {
+            nh = keybord_input();
+            if (nh > 0) {
+                f = 1;
+            }
+            else {
+                printf("Введено некорректное значение, введите другое!\n");
+            }
+        } while (f == 0);
         double* massiv_x = (double*)malloc((int)nh * sizeof(double));
         if (massiv_x == NULL) {
             return;
@@ -459,8 +576,13 @@ void n_x_calc()
             free(massiv_x);
             return;
         }
-        for (int i = 0; i < (int)nh; i++)
-            massiv_x[i] = rand_double(xmin, xmax);
+        while (cnt != nh) {
+            tmp = rand_double(xmin, xmax);
+            if (tmp != xmin || tmp != xmax) {
+                massiv_x[cnt] = tmp;
+                cnt++;
+            }
+        }
         for (int i = 0; i < (int)nh; i++)
             massiv_V[i] = funcV(massiv_x[i]);
 
@@ -482,6 +604,15 @@ void n_x_calc()
         xmin = keybord_input();
         xmax = keybord_input();
         nh = keybord_input();
+        do {
+            nh = keybord_input();
+            if (nh > 0) {
+                f = 1;
+            }
+            else {
+                printf("Введено некорректное значение, введите другое!\n");
+            }
+        } while (f == 0);
         double* massivv_x = (double*)malloc((int)nh * sizeof(double));
         if (massivv_x == NULL) {
             return;
@@ -491,8 +622,13 @@ void n_x_calc()
             free(massivv_x);
             return;
         }
-        for (int i = 0; i < (int)nh; i++)
-            massivv_x[i] = rand_double(xmin, xmax);
+        while (cnt != nh) {
+            tmp = rand_double(xmin, xmax);
+            if (tmp != xmin || tmp != xmax) {
+                massivv_x[cnt] = tmp;
+                cnt++;
+            }
+        }
         for (int i = 0; i < (int)nh; i++)
             massiv_Y[i] = funcY(massivv_x[i]);
 
@@ -510,9 +646,21 @@ void n_x_calc()
         free(massiv_Y);
         break;
     }
+    return 0;
+}
+int count_numbers(const char *s) {
+    int cnt = 0;
+    int cnt_simbol;
+    double tmp;
+    const char* p = s;
+    while (sscanf(p, "%lf%n", &tmp, &cnt_simbol) == 1) {
+        cnt++;
+        p += cnt_simbol;
+    }
+    return cnt;
 }
 
-void read_file_V()
+int read_file_V()
 {
     FILE* file = fopen("txt.txt", "r");
     if (file != NULL) {
@@ -526,9 +674,10 @@ void read_file_V()
     else {
         printf("Ошибка: файл не найден.\n");
     }
+    return 0;
 }
 
-void read_file_Y()
+int read_file_Y()
 {
     FILE* file = fopen("txt.txt", "r");
     if (file != NULL) {
@@ -542,40 +691,51 @@ void read_file_Y()
     else {
         printf("Ошибка: файл не найден.\n");
     }
+    return 0;
 }
 
-void write_V()
+int write_file(char f)
 {
-    FILE* file = fopen("txt.txt", "r");
-    FILE* file2 = fopen("txt2.txt", "w");
-    if (file != NULL && file2 != NULL) {
-        double x;
-        while (fscanf(file, "%lf", &x) == 1) {
-            fprintf(file2, "%lf ", funcV(x));
-        }
+    double x=0;
+    int i = 0;
+    int cnt_simbol;
+    char line[4096];
+    FILE* file = fopen("txt.txt", "r+");
+    if (!fgets(line, sizeof line, file)) { fclose(file); return 1; }
+    int cnt = count_numbers(line);
+    if (cnt == 0) {
+        printf("Аргументов не найдено\n");
+        return 1;
     }
-    if (file) fclose(file);
-    if (file2) {
-        fclose(file2);
+    long first_line_len = ftell(file);
+    if (first_line_len == -1) {
+        fclose(file);
+        return 1;
+    }
+    
+    double* args = malloc(cnt * sizeof * args);
+    if (args == NULL) {
+        return 1;
+    }
+    const char* p = line;
+    while (i < cnt && sscanf(p, "%lf%n", &args[i], &cnt_simbol) == 1) {
+        i++;
+        p += cnt_simbol;
+    }
+    if (fseek(file, first_line_len, SEEK_SET) != 0) {
+        fclose(file);
+        return 1;
+    }
+    for (int j = 0; j < cnt; j++ ) { 
+        x = args[j];
+        if (f == 'Y') fprintf(file, "%lf ", funcY(x));
+        if (f == 'V') fprintf(file, "%lf ", funcV(x));
+        }
+    if (file) {
+        fclose(file);
         printf("Файл закрыт.\n");
     }
-}
-
-void write_Y()
-{
-    FILE* file = fopen("txt.txt", "r");
-    FILE* file2 = fopen("txt3.txt", "w");
-    if (file != NULL && file2 != NULL) {
-        double x;
-        while (fscanf(file, "%lf", &x) == 1) {
-            fprintf(file2, "%lf ", funcY(x));
-        }
-    }
-    if (file) fclose(file);
-    if (file2) {
-        fclose(file2);
-        printf("Файл закрыт.\n");
-    }
+    return 0;
 }
 
 double maximum()
@@ -604,22 +764,71 @@ double maximum()
 
 double find()
 {
-    double t;
+    double t=0;
+    char line[4096];
+    int cnt_simbol;
+    int i = 0;
+    int j = 0;
+    int f = 0;
     puts("Введите искомое значение:");
     double x = keybord_input();
-    FILE* file2 = fopen("txt3.txt", "r");
-    if (file2 == NULL) {
+    FILE* file = fopen("txt.txt", "r");
+    if (file == NULL) {
         printf("Ошибка: файл не найден.\n");
         return 0;
+    } 
+    if (!fgets(line, sizeof line, file)) { fclose(file); return 1; }
+    int cnt = count_numbers(line);
+    if (cnt == 0) {
+        printf("Аргументов не найдено\n");
+        return 1;
     }
-    while (fscanf(file2, "%lf", &t) == 1) {
-        if ((x - eps) <= t && t < (x + eps)) {
-            fclose(file2);
-            return t;
+    long first_line_len = ftell(file);
+    if (first_line_len == -1) {
+        fclose(file);
+        return 1;
+    }
+    double* args = malloc(cnt * sizeof * args);
+    if (args == NULL) {
+        return 1;
+    }
+    const char* p = line;
+    while (i < cnt && sscanf(p, "%lf%n", &args[i], &cnt_simbol) == 1) {
+        i++;
+        p += cnt_simbol;
+    }
+    if (fseek(file, first_line_len, SEEK_SET) != 0) {
+        fclose(file);
+        return 1;
+    }
+    cnt_simbol = 0;
+    i = 0;
+    if (!fgets(line, sizeof line, file)) { fclose(file); return 1; }
+
+    double* func_val = malloc(cnt * sizeof * func_val);
+    if (func_val == NULL) {
+        return 1;
+    }
+    p = line;
+    while (i < cnt && sscanf(p, "%lf%n", &func_val[i], &cnt_simbol) == 1) {
+        i++;
+        p += cnt_simbol;
+    }
+    for (int g=0; g<cnt; g++) {
+        if ((x - eps) <= func_val[g] && func_val[g] < (x + eps)) {
+            t=args[g];
+            f = 1;
+            break;
         }
+
     }
-    fclose(file2);
-    printf("Значение не найдено.\n");
+    if (f == 1) {
+        printf("Результат поиска: %lf", t);
+    }
+    else {
+        printf("Значение не найдено.\n");
+    }
+    fclose(file);
     return 0;
 }
 
@@ -631,87 +840,79 @@ int main()
     double xn = 0;
     double k = 0;
     double h = 0;
+    do {
+        puts(" ");
+        printf("=== Меню ===\n");
+        printf("1.  Вычислить V(x)\n");
+        printf("2.  Вычислить Y(x)\n");
+        printf("3.  Табуляция функции V(x)\n");
+        printf("4.  Табуляция функции Y(x)\n");
+        printf("5.  Построение графика\n");
+        printf("6.  Расчет по заданному набору значений функции\n");
+        printf("7.  Расчет 10 значений функций от xmin с шагом dx\n");
+        printf("8.  Расчет произвольных значений в заданном интервале\n");
+        printf("9.  Чтение из файла для функции V\n");
+        printf("10. Чтение из файла для функции Y\n");
+        printf("11. Вывод таблицы в файл для функции V\n");
+        printf("12. Вывод таблицы в файл для функции Y\n");
+        printf("13. Вывод максимального значения\n");
+        printf("14. Поиск значения аргумента\n");
+        printf("0. Выход\n");
+        printf("Ваш выбор: ");
+        scanf("%d", &choice);
 
-    printf("=== Меню ===\n");
-    printf("1.  Вычислить V(x)\n");
-    printf("2.  Вычислить Y(x)\n");
-    printf("3.  Табуляция функции V(x)\n");
-    printf("4.  Табуляция функции Y(x)\n");
-    printf("5.  Построение графика\n");
-    printf("6.  Расчет по заданному набору значений функции\n");
-    printf("7.  Расчет 10 значений функций от xmin с шагом dx\n");
-    printf("8.  Расчет произвольных значений в заданном интервале\n");
-    printf("9.  Чтение из файла для функции V\n");
-    printf("10. Чтение из файла для функции Y\n");
-    printf("11. Вывод таблицы в файл для функции V\n");
-    printf("12. Вывод таблицы в файл для функции Y\n");
-    printf("13. Вывод максимального значения\n");
-    printf("14. Поиск значения аргумента\n");
-    printf("Ваш выбор: ");
-    scanf("%d", &choice);
-
-    switch (choice) {
-    case 1:
-        printf("Введите х\n");
-        x = keybord_input();
-        printf("%lf\n", funcV(x));
-        break;
-    case 2:
-        printf("Введите х\n");
-        x = keybord_input();
-        printf("%lf\n", funcY(x));
-        break;
-    case 3:
-        printf("Введите х начальное\n");
-        xn = keybord_input();
-        printf("Введите х конечное\n");
-        k = keybord_input();
-        printf("Введите шаг\n");
-        h = keybord_input();
-        tabulation_V(xn, k, h);
-        break;
-    case 4:
-        printf("Введите х начальное\n");
-        xn = keybord_input();
-        printf("Введите х конечное\n");
-        k = keybord_input();
-        printf("Введите шаг\n");
-        h = keybord_input();
-        tabulation_Y(xn, k, h);
-        break;
-    case 5:
-        graph();
-        break;
-    case 6:
-        fix_x_calc();
-        break;
-    case 7:
-        h_x_calc();
-        break;
-    case 8:
-        n_x_calc();
-        break;
-    case 9:
-        read_file_V();
-        break;
-    case 10:
-        read_file_Y();
-        break;
-    case 11:
-        write_V();
-        break;
-    case 12:
-        write_Y();
-        break;
-    case 13:
-        printf("Максимальное значение: %lf\n", maximum());
-        break;
-    case 14:
-        printf("Результат поиска: %lf\n", find());
-        break;
-    default:
-        printf("Неверный выбор.\n");
-    }
-
+        switch (choice) {
+        case 1:
+            printf("Введите х\n");
+            x = keybord_input();
+            printf("%lf\n", funcV(x));
+            break;
+        case 2:
+            printf("Введите х\n");
+            x = keybord_input();
+            printf("%lf\n", funcY(x));
+            break;
+        case 3:
+            tabulation('V');
+            break;
+        case 4:
+            tabulation('Y');
+            break;
+        case 5:
+            graph();
+            break;
+        case 6:
+            fix_x_calc();
+            break;
+        case 7:
+            h_x_calc();
+            break;
+        case 8:
+            n_x_calc();
+            break;
+        case 9:
+            read_file_V();
+            break;
+        case 10:
+            read_file_Y();
+            break;
+        case 11:
+            write_file('V');
+            break;
+        case 12:
+            write_file('Y');
+            break;
+        case 13:
+            printf("Максимальное значение: %lf\n", maximum());
+            break;
+        case 14:
+            find();
+            break;
+        case 0:
+            break;
+        default:
+            printf("Неверный выбор.\n");
+        }
+    } while (choice != 0);
     return 0;
 }
