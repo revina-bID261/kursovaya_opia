@@ -37,23 +37,30 @@ double keybord_input()
     return x;
 }
 
+int odz(double x, char p)
+{
+    if (p == 'V') {
+        if (x <= 0)
+            return 0;
+    }
+    if (p == 'Y') {
+        if (x == 0)
+            return 0;
+    }
+    return 1;
+}
 double funcY(double x)
 {
     double y = 0;
-    if (x != 0) {
+   
         y = cos(2.0 / x) - 2.0 * sin(1.0 / x) + (1.0 / x);
         return y;
-    }
-    else {
-        puts("Ошибка! Введите корректное число.\n");
-        return 0;
-    }
 }
 
 double funcV(double x)
 {
     double v = 0;
-    if (x > 0) {
+    
         if (x > PI) {
             v = pow(fabs(cos(x)), x);
         }
@@ -61,29 +68,7 @@ double funcV(double x)
             v = pow(x, cos(x));
         }
         return v;
-    }
-    else if (fabs(((2.0 * x) / PI) - (round((2.0 * x) / PI))) < EPSILON) {
-        if (x > PI) {
-            v = pow(fabs(cos(x)), x);
-        }
-        else {
-            v = pow(x, cos(x));
-        }
-        return v;
-    }
-    else if (fabs(x) < EPSILON) {
-        if (x > PI) {
-            v = pow(fabs(cos(x)), x);
-        }
-        else {
-            v = pow(x, cos(x));
-        }
-        return v;
-    }
-    else {
-        puts("Ошибка! Введите корректное число.\n");
-    }
-    return v;
+    
 }
 
 int tabulation(char l)
@@ -161,60 +146,108 @@ int tabulation(char l)
     if (l == 'V') {
         if (choice == 1) {
             for (double i = xn + h; i < k; i = i + h) {
-                tablista_2[peremennaya] = funcV(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'V') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcV(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 2) {
             for (double i = xn; i < k; i = i + h) {
-                tablista_2[peremennaya] = funcV(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'V') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcV(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 3) {
             for (double i = xn + h; i <= k; i = i + h) {
-                tablista_2[peremennaya] = funcV(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'V') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcV(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 4) {
             for (double i = xn; i <= k; i = i + h) {
-                tablista_2[peremennaya] = funcV(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'V') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcV(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
     }
     if (l == 'Y') {
         if (choice == 1) {
             for (double i = xn + h; i < k; i = i + h) {
-                tablista_2[peremennaya] = funcY(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'Y') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcY(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 2) {
             for (double i = xn; i < k; i = i + h) {
-                tablista_2[peremennaya] = funcY(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'Y') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcY(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 3) {
             for (double i = xn + h; i <= k; i = i + h) {
-                tablista_2[peremennaya] = funcY(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'Y') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcY(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
         if (choice == 4) {
             for (double i = xn; i <= k; i = i + h) {
-                tablista_2[peremennaya] = funcY(i);
-                tablista[peremennaya] = i;
-                peremennaya++;
+                if (odz(i, 'Y') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", i);
+                }
+                else {
+                    tablista_2[peremennaya] = funcY(i);
+
+                    tablista[peremennaya] = i;
+                    peremennaya++;
+                }
             }
         }
     }
@@ -287,10 +320,20 @@ int graph()
     for (int i = 0; i < num_points; i++) {
         x[i] = xn + i * h;
         if (choice == 1) {
-            y[i] = funcV(x[i]);
+            if (odz(i, 'V') == 0) {
+                continue;
+            }
+            else {
+                y[i] = funcV(x[i]);
+            }
         }
         else {
-            y[i] = funcY(x[i]);
+            if (odz(i, 'V') == 0) {
+                continue;
+            }
+            else {
+                y[i] = funcV(x[i]);
+            }
         }
     }
 
@@ -379,6 +422,8 @@ int graph()
 int fix_x_calc()
 {
     int choicee;
+    int i = 0;
+    double k = 0;
     puts("Введите количество значения аргументов х:");
     int x = keybord_input();
     double* massiv_x = (double*)malloc((int)x * sizeof(double));
@@ -401,9 +446,16 @@ int fix_x_calc()
     switch (choicee) {
     case 1:
         printf("Введите %d значения х\n", x);
-        for (int i = 0; i < x; i++) {
-            massiv_x[i] = keybord_input();
-            massiv_funcV[i] = funcV(massiv_x[i]);
+        while (i < x) {
+            k = keybord_input();
+            if (odz(k, 'V') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", k);
+            }
+            else {
+                massiv_funcV[i] = funcV(k);
+                massiv_x[i] = k;
+                i++;
+            }
         }
         printf("Значение Х ");
         for (int i = 0; i < x; i++) {
@@ -418,9 +470,16 @@ int fix_x_calc()
         break;
     case 2:
         printf("Введите %d значения х\n", x);
-        for (int i = 0; i < x; i++) {
-            massiv_x[i] = keybord_input();
-            massiv_funcY[i] = funcY(massiv_x[i]);
+        while (i < x) {
+            k = keybord_input();
+            if (odz(k, 'Y') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", k);
+            }
+            else {
+                massiv_funcY[i] = funcY(k);
+                massiv_x[i] = k;
+                i++;
+            }
         }
         printf("Значение Х ");
         for (int i = 0; i < x; i++) {
@@ -445,6 +504,9 @@ int h_x_calc()
     double massivv_funcY[10];
     double xmin = 0;
     double dx = 0;
+    int i = 0;
+    int count = 0;
+    double k = 0;
 
     printf("Выберите функцию\n");
     printf("1. V(x)\n");
@@ -455,19 +517,27 @@ int h_x_calc()
         printf("Введите xmin и dx\n");
         xmin = keybord_input();
         dx = keybord_input();
-        massivv_x[0] = xmin;
-        for (int i = 1; i < n; i++)
-            massivv_x[i] = massivv_x[i - 1] + dx;
-        for (int i = 0; i < n; i++)
-            massivv_funcV[i] = funcV(massivv_x[i]);
+        k = xmin;
+        while (i < n) {
+            if (odz(k, 'V') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", k);
+            }
+            else {
+                massivv_x[count] = k;
+                massivv_funcV[count] = funcV(massivv_x[count]);
+                count++;
+            }
+            i++;
+            k += dx;
+        }
 
         printf("Значение Х ");
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < count; i++) {
             printf("%10.4lf ", massivv_x[i]);
         }
         printf("\n");
         printf("Значение F(x) ");
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < count; i++) {
             printf("%6.4lf ", massivv_funcV[i]);
         }
         printf("\n");
@@ -476,18 +546,26 @@ int h_x_calc()
         printf("Введите xmin и dx\n");
         xmin = keybord_input();
         dx = keybord_input();
-        massivv_x[0] = xmin;
-        for (int i = 1; i < n; i++)
-            massivv_x[i] = massivv_x[i - 1] + dx;
-        for (int i = 0; i < n; i++)
-            massivv_funcY[i] = funcY(massivv_x[i]);
+        k = xmin;
+        while (i < n) {
+            if (odz(k, 'Y') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", k);
+            }
+            else {
+                massivv_x[count] = k;
+                massivv_funcY[count] = funcY(massivv_x[count]);
+                count++;
+            }
+            i++;
+            k += dx;
+        }
         printf("Значение Х ");
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < count; i++) {
             printf("%10.4lf ", massivv_x[i]);
         }
         printf("\n");
         printf("Значение F(x) ");
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < count; i++) {
             printf("%6.4lf ", massivv_funcY[i]);
         }
         printf("\n");
@@ -510,6 +588,7 @@ int n_x_calc()
     int f = 0;
     double tmp = 0;
     int cnt = 0;
+    int i = 0;
 
     printf("Выберите функцию\n");
     printf("1. V(x)\n");
@@ -540,9 +619,14 @@ int n_x_calc()
         }
         while (cnt != nh) {
             tmp = rand_double(xmin, xmax);
-            if (tmp != xmin || tmp != xmax) {
-                massiv_x[cnt] = tmp;
-                cnt++;
+            if (odz(tmp, 'V') == 0) {
+                  printf("Значение функции F(x) при значении x = %lf не определено\n", tmp);
+            }
+            else {
+                if (tmp != xmin || tmp != xmax) {
+                    massiv_x[cnt] = tmp;
+                    cnt++;
+                }
             }
         }
         for (int i = 0; i < (int)nh; i++)
@@ -565,7 +649,6 @@ int n_x_calc()
         printf("Введите xmin, xmax и количество значений для расчета\n");
         xmin = keybord_input();
         xmax = keybord_input();
-        nh = keybord_input();
         do {
             nh = keybord_input();
             if (nh > 0) {
@@ -586,9 +669,14 @@ int n_x_calc()
         }
         while (cnt != nh) {
             tmp = rand_double(xmin, xmax);
-            if (tmp != xmin || tmp != xmax) {
-                massivv_x[cnt] = tmp;
-                cnt++;
+            if (odz(tmp, 'Y') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", tmp);
+            }
+            else {
+                if (tmp != xmin || tmp != xmax) {
+                    massivv_x[cnt] = tmp;
+                    cnt++;
+                }
             }
         }
         for (int i = 0; i < (int)nh; i++)
@@ -624,29 +712,87 @@ int count_numbers(const char *s) {
 
 int read_file_V()
 {
+    char line[4096];
+    int cnt_simbol;
+    int i = 0;
     FILE* file = fopen("txt.txt", "r");
     if (file != NULL) {
-        double x;
-        while (fscanf(file, "%lf", &x) == 1) {
-            printf("Прочитано число: %lf\n", x);
-            printf("Расчет для функции: %lf\n", funcV(x));
+        if (!fgets(line, sizeof line, file)) { fclose(file); return 1; }
+        int cnt = count_numbers(line);
+        if (cnt == 0) {
+            printf("Аргументов не найдено\n");
+            return 1;
         }
-        fclose(file);
+        long first_line_len = ftell(file);
+        if (first_line_len == -1) {
+            fclose(file);
+            return 1;
+        }
+
+        double* args = malloc(cnt * sizeof * args);
+        if (args == NULL) {
+            return 1;
+        }
+        const char* p = line;
+        while (i < cnt && sscanf(p, "%lf%n", &args[i], &cnt_simbol) == 1) {
+            i++;
+            p += cnt_simbol;
+        }
+        double x;
+        for (int j = 0; j < cnt; j++) {
+            x = args[j];
+            double x;
+            while (fscanf(file, "%lf", &x) == 1) {
+                if (odz(x, 'V') == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+                }
+                else {
+                    printf("Прочитано число: %lf\n", x);
+                    printf("Расчет для функции: %lf\n", funcV(x));
+                }
+            }
+            fclose(file);
+        }
     }
-    else {
-        printf("Ошибка: файл не найден.\n");
+        else {
+            printf("Ошибка: файл не найден.\n");
+        }
+        return 0;
     }
-    return 0;
-}
 
 int read_file_Y()
 {
+    char line[4096];
+    int cnt_simbol;
+    int i = 0;
     FILE* file = fopen("txt.txt", "r");
     if (file != NULL) {
+        if (!fgets(line, sizeof line, file)) { fclose(file); return 1; }
+        int cnt = count_numbers(line);
+        if (cnt == 0) {
+            printf("Аргументов не найдено\n");
+            return 1;
+        }
+
+        double* args = malloc(cnt * sizeof * args);
+        if (args == NULL) {
+            return 1;
+        }
+        const char* p = line;
+        while (i < cnt && sscanf(p, "%lf%n", &args[i], &cnt_simbol) == 1) {
+            i++;
+            p += cnt_simbol;
+        }
         double x;
-        while (fscanf(file, "%lf", &x) == 1) {
-            printf("Прочитано число: %lf\n", x);
-            printf("Расчет для функции: %lf\n", funcY(x));
+        for (int j = 0; j < cnt; j++) {
+            x = args[j]; 
+            if (odz(x, 'Y') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+            }
+            else {
+                printf("Прочитано число: %lf\n", x);
+                printf("Расчет для функции: %lf\n", funcY(x));
+            }
         }
         fclose(file);
     }
@@ -690,8 +836,24 @@ int write_file(char f)
     }
     for (int j = 0; j < cnt; j++ ) { 
         x = args[j];
-        if (f == 'Y') fprintf(file, "%lf ", funcY(x));
-        if (f == 'V') fprintf(file, "%lf ", funcV(x));
+        
+            if (f == 'Y') {
+                if (odz(x, f) == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+                }
+                else {
+                    fprintf(file, "%lf ", funcY(x));
+                }
+        }
+       
+            if (f == 'V') {
+                if (odz(x, f) == 0) {
+                    printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+                }
+                else {
+                    fprintf(file, "%lf ", funcV(x));
+                }
+        }
         }
     if (file) {
         fclose(file);
@@ -827,12 +989,22 @@ int main()
         case 1:
             printf("Введите х\n");
             x = keybord_input();
-            printf("%lf\n", funcV(x));
+            if (odz(x, 'V') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+            }
+            else {
+                printf("%lf\n", funcV(x));
+            }
             break;
         case 2:
             printf("Введите х\n");
             x = keybord_input();
-            printf("%lf\n", funcY(x));
+            if (odz(x, 'Y') == 0) {
+                printf("Значение функции F(x) при значении x = %lf не определено\n", x);
+            }
+            else {
+                printf("%lf\n", funcY(x));
+            }
             break;
         case 3:
             tabulation('V');
