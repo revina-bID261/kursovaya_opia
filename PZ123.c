@@ -278,12 +278,17 @@ int graph()
     int num_points = 0;
     double* x = NULL;
     double* y = NULL;
+    int* valid = NULL; 
 
     printf("Построение графика\n");
     printf("Выберите функцию:\n");
-    printf("1. F2(x)\n");
-    printf("2. F1(x)\n");
-    scanf("%d", &choice);
+    printf("1. F1(x) (V)\n");
+    printf("2. F2(x) (Y)\n");
+
+    if (scanf("%d", &choice) != 1 || (choice != 1 && choice != 2)) {
+        printf("Неверный выбор функции.\n");
+        return 1;
+    }
 
     printf("Введите начальное значение x: ");
     xn = keybord_input();
@@ -291,12 +296,13 @@ int graph()
     xk = keybord_input();
     printf("Введите шаг h: ");
     h = keybord_input();
+
     if (h <= 0) {
         printf("Ошибка: Шаг h должен быть больше 0.\n");
         return 1;
     }
-    if (xn > xk) {
-        printf("Ошибка: Начальное значение x должно быть меньше конечного.\n");
+    if (xn >= xk) {
+        printf("Ошибка: Начальное значение x должно быть строго меньше конечного.\n");
         return 1;
     }
 
@@ -304,121 +310,138 @@ int graph()
 
     if (num_points > GRAPH_WIDTH) {
         num_points = GRAPH_WIDTH;
-        h = (xk - xn) / (num_points - 1); 
+        h = (xk - xn) / (num_points - 1);
     }
 
     x = (double*)malloc(num_points * sizeof(double));
     y = (double*)malloc(num_points * sizeof(double));
+    valid = (int*)calloc(num_points, sizeof(int)); 
 
-    if (x == NULL || y == NULL) {
+    if (x == NULL || y == NULL || valid == NULL) {
         printf("Ошибка выделения памяти.\n");
         if (x) free(x);
         if (y) free(y);
+        if (valid) free(valid);
         return 1;
     }
 
     for (int i = 0; i < num_points; i++) {
         x[i] = xn + i * h;
         if (choice == 1) {
-            if (odz(i, 'V') == 0) {
-                continue;
-            }
-            else {
+            if (odz(x[i], 'V')) { 
                 y[i] = funcV(x[i]);
+                valid[i] = 1;
             }
         }
         else {
-            if (odz(i, 'V') == 0) {
-                continue;
-            }
-            else {
-                y[i] = funcV(x[i]);
+            if (odz(x[i], 'Y')) { 
+                y[i] = funcY(x[i]); 
+                valid[i] = 1;
             }
         }
     }
 
-    double ymin = y[0];
-    double ymax = y[0];
-    for (int i = 1; i < num_points; i++) {
-        if (y[i] < ymin) ymin = y[i];
-        if (y[i] > ymax) ymax = y[i];
+    double ymin = 1e308;
+    double ymax = -1e308;
+    int found_valid = 0;
+
+    for (int i = 0; i < num_points; i++) {
+        if (valid[i]) {
+            if (y[i] < ymin) ymin = y[i];
+            if (y[i] > ymax) ymax = y[i];
+            found_valid = 1;
+        }
     }
+
+    if (!found_valid) {
+        printf("На заданном интервале нет точек, принадлежащих ОДЗ.\n");
+        free(x); free(y); free(valid);
+        return 1;
+    }
+
     if (fabs(ymax - ymin) < EPSILON) {
         ymin -= 1.0;
         ymax += 1.0;
     }
 
-    int width = num_points;
-    if (width > GRAPH_WIDTH) {
-        width = GRAPH_WIDTH;
-    }
-
     printf("\n");
-    switch (choice) {
-    case 1:
-        printf("График функции F2(x):\n");
-        break;
-    case 2:
-        printf("График функции F1(x):\n");
-        break;
-    }
+    if (choice == 1) printf("График функции F1(x) (V):\n");
+    else printf("График функции F2(x) (Y):\n");
+
     printf("Диапазон X: [%.4f, %.4f], Диапазон Y: [%.4f, %.4f]\n", xn, xk, ymin, ymax);
     printf("Итоговый шаг: %.4f (точек: %d)\n\n", h, num_points);
+
+    int zero_row = -1;
+    if (ymin <= 0.0 && ymax >= 0.0) {
+        zero_row = (int)(((0.0 - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
+    }
 
     for (int row = GRAPH_HEIGHT; row >= 0; row--) {
         double y_level = ymin + (ymax - ymin) * row / GRAPH_HEIGHT;
         printf("%8.2f |", y_level);
-        for (int col = 0; col < num_points; col++) {
-            int point_row = (int)(((y[col] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
 
-            if (point_row == row) {
-                printf("*");
-            }
-            else {
-                int filled = 0;
-                if (col > 0) {
+        for (int col = 0; col < num_points; col++) {
+            int drawn = 0;
+
+            if (valid[col]) {
+                int point_row = (int)(((y[col] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
+                if (point_row > GRAPH_HEIGHT) point_row = GRAPH_HEIGHT;
+                if (point_row < 0) point_row = 0;
+
+                if (point_row == row) {
+                    printf("*");
+                    drawn = 1;
+                }
+                else if (col > 0 && valid[col - 1]) {
                     int prev_row = (int)(((y[col - 1] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
+                    if (prev_row > GRAPH_HEIGHT) prev_row = GRAPH_HEIGHT;
+                    if (prev_row < 0) prev_row = 0;
+
                     int min_r = (prev_row < point_row) ? prev_row : point_row;
                     int max_r = (prev_row > point_row) ? prev_row : point_row;
+
                     if (row >= min_r && row <= max_r) {
                         printf(".");
-                        filled = 1;
+                        drawn = 1;
                     }
                 }
-                if (!filled) {
-                    int zero_row = (int)(((0.0 - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
-                    if (zero_row == row && zero_row >= 0 && zero_row <= GRAPH_HEIGHT) {
-                        printf("-");
-                    }
-                    else {
-                        printf(" ");
-                    }
+            }
+
+            if (!drawn) {
+                if (zero_row == row) {
+                    printf("-");
+                }
+                else {
+                    printf(" ");
                 }
             }
         }
         printf("\n");
     }
+
     printf("         +");
     for (int col = 0; col < num_points; col++) {
         printf("-");
     }
-    printf("\n");
+    printf(">\n");
 
     printf("         ");
     printf("%.2f", xn);
-    for (int i = 0; i < num_points - 2; i++) {
+
+    int spaces_needed = num_points - 4;
+    if (spaces_needed < 0) spaces_needed = 0;
+    for (int i = 0; i < spaces_needed; i++) {
         printf(" ");
     }
     if (num_points > 1) {
         printf("%.2f", xk);
     }
     printf("\n");
-
     free(x);
     free(y);
+    free(valid);
     return 0;
 }
-
 int fix_x_calc()
 {
     int choicee;
@@ -723,12 +746,6 @@ int read_file_V()
             printf("Аргументов не найдено\n");
             return 1;
         }
-        long first_line_len = ftell(file);
-        if (first_line_len == -1) {
-            fclose(file);
-            return 1;
-        }
-
         double* args = malloc(cnt * sizeof * args);
         if (args == NULL) {
             return 1;
@@ -741,8 +758,7 @@ int read_file_V()
         double x;
         for (int j = 0; j < cnt; j++) {
             x = args[j];
-            double x;
-            while (fscanf(file, "%lf", &x) == 1) {
+           
                 if (odz(x, 'V') == 0) {
                     printf("Значение функции F(x) при значении x = %lf не определено\n", x);
                 }
@@ -752,7 +768,7 @@ int read_file_V()
                 }
             }
             fclose(file);
-        }
+        
     }
         else {
             printf("Ошибка: файл не найден.\n");
@@ -955,6 +971,58 @@ double find()
     fclose(file);
     return 0;
 }
+int idz()
+{
+    double tmp = 0;
+    puts("Введите количество элементов массива");
+    int k = keybord_input();
+    double* mass = (double*)malloc((int)k * sizeof(double));
+    if (mass == NULL) {
+        return;
+    }
+    double* mass1 = (double*)malloc((int)k * sizeof(double));
+    if (mass1 == NULL) {
+        return;
+    }
+    puts("Введите значение элементов массива");
+    for (int j = 0; j < k; j++) {
+        mass[j] = keybord_input();
+    }
+    for (int i = 0; i < k; i++) {
+        if (i - 1 < 0) {
+            if (mass[i] < mass[i + 1]) {
+                mass1[i] = mass[i];
+            }
+            else {
+                mass1[i] = mass[i + 1];
+            }
+           
+        }
+        else if (i + 1 == k) {
+            if (mass[i-1] < mass[i]) {
+                mass1[i] = mass[i-1];
+            }
+            else {
+                mass1[i] = mass[i];
+            }
+        }
+        else {
+            tmp = mass[i];
+            if (mass[i - 1] < tmp) {
+                tmp = mass[i - 1];
+            }
+            if (tmp < mass[i + 1]) {
+                mass1[i] = tmp;
+            }
+            else {
+                mass1[i] = mass[i + 1];
+            }
+        }
+    }
+    for (int g = 0; g < k; g++) {
+        printf("%4.6lf ", mass1[g]);
+    }
+}
 
 int main()
 {
@@ -981,6 +1049,7 @@ int main()
         printf("12. Вывод таблицы в файл для функции Y\n");
         printf("13. Вывод максимального значения\n");
         printf("14. Поиск значения аргумента\n");
+        printf("15. ИДЗ\n");
         printf("0. Выход\n");
         printf("Ваш выбор: ");
         scanf("%d", &choice);
@@ -1041,6 +1110,9 @@ int main()
             break;
         case 14:
             find();
+            break;
+        case 15:
+            idz();
             break;
         case 0:
             break;
