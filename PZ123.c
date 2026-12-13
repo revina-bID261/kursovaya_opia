@@ -4,6 +4,7 @@
 #include <math.h>
 #include <locale.h>
 #include <stdlib.h>
+#include <time.h>
 
 #define PI 3.14159265358979323846
 #define EPSILON 1e-9
@@ -13,19 +14,22 @@
 #define GRAPH_WIDTH 60
 
 double keybord_input();
+int odz(double x, char p);
 double funcY(double x);
 double funcV(double x);
-int tabulation_V(double xn, double k, double h);
-int tabulation_Y(double xn, double k, double h);
+int tabulation(char l);
 int graph();
 int fix_x_calc();
 int h_x_calc();
+double rand_double(double min, double max);
 int n_x_calc();
+int count_numbers(const char* s);
+int read_file_V();
+int read_file_Y();
 int write_file(char f);
-int write_V();
-int write_Y();
 double maximum();
 double find();
+int idz();
 
 
 double keybord_input()
@@ -97,7 +101,12 @@ int tabulation(char l)
         printf("Введите х конечное\n");
         k = keybord_input();
         printf("Введите шаг\n");
-        h = keybord_input();
+        do {
+            h = keybord_input();
+            if (h == 0) {
+                puts("Введено неверное значение");
+            }
+        } while (h == 0);
 
         if (choice == 1) {
             if (((k - h) - (xn + h)) < 0) {
@@ -133,15 +142,15 @@ int tabulation(char l)
         }
     } while (f != 1);
 
-    int dlina = (int)((k - xn) / h) + 1;
+    int dlina = (int)((k - xn) / h + EPSILON) + 1;
     double* tablista = (double*)malloc(dlina * sizeof(double));
     if (tablista == NULL) {
-        return;
+        return 1;
     }
     double* tablista_2 = (double*)malloc(dlina * sizeof(double));
     if (tablista_2 == NULL) {
         free(tablista);
-        return;
+        return 1;
     }
     if (l == 'V') {
         if (choice == 1) {
@@ -184,7 +193,7 @@ int tabulation(char l)
             }
         }
         if (choice == 4) {
-            for (double i = xn; i <= k; i = i + h) {
+            for (double i = xn; i <= k + EPSILON; i = i + h) {
                 if (odz(i, 'V') == 0) {
                     printf("Значение функции F(x) при значении x = %lf не определено\n", i);
                 }
@@ -238,7 +247,7 @@ int tabulation(char l)
             }
         }
         if (choice == 4) {
-            for (double i = xn; i <= k; i = i + h) {
+            for (double i = xn; i <= k + EPSILON; i = i + h) {
                 if (odz(i, 'Y') == 0) {
                     printf("Значение функции F(x) при значении x = %lf не определено\n", i);
                 }
@@ -451,15 +460,15 @@ int fix_x_calc()
     int x = keybord_input();
     double* massiv_x = (double*)malloc((int)x * sizeof(double));
     if (massiv_x == NULL) {
-        return;
+        return 1;
     }
     double* massiv_funcV = (double*)malloc((int)x * sizeof(double));
-    if (massiv_x == NULL) {
-        return;
+    if (massiv_funcV == NULL) {
+        return 1;
     }
     double* massiv_funcY = (double*)malloc((int)x * sizeof(double));
-    if (massiv_x == NULL) {
-        return;
+    if (massiv_funcY == NULL) {
+        return 1;
     }
 
     printf("Выберите функцию\n");
@@ -539,7 +548,12 @@ int h_x_calc()
     case 1:
         printf("Введите xmin и dx\n");
         xmin = keybord_input();
-        dx = keybord_input();
+        do {
+            dx = keybord_input();
+            if (dx == 0) {
+                puts("Введено неверное значение");
+            }
+        } while (dx == 0);
         k = xmin;
         while (i < n) {
             if (odz(k, 'V') == 0) {
@@ -598,6 +612,7 @@ int h_x_calc()
 }
 
 double rand_double(double min, double max) {
+    srand(time(NULL));
     double t = (double)rand() / (double)RAND_MAX;
     return min + t * (max - min);
 }
@@ -633,12 +648,12 @@ int n_x_calc()
         } while (f == 0);
         double* massiv_x = (double*)malloc((int)nh * sizeof(double));
         if (massiv_x == NULL) {
-            return;
+            return 1;
         }
         double* massiv_V = (double*)malloc((int)nh * sizeof(double));
         if (massiv_V == NULL) {
             free(massiv_x);
-            return;
+            return 1;
         }
         while (cnt != nh) {
             tmp = rand_double(xmin, xmax);
@@ -683,12 +698,12 @@ int n_x_calc()
         } while (f == 0);
         double* massivv_x = (double*)malloc((int)nh * sizeof(double));
         if (massivv_x == NULL) {
-            return;
+            return 1;
         }
         double* massiv_Y = (double*)malloc((int)nh * sizeof(double));
         if (massiv_Y == NULL) {
             free(massivv_x);
-            return;
+            return 1;
         }
         while (cnt != nh) {
             tmp = rand_double(xmin, xmax);
@@ -885,7 +900,6 @@ double maximum()
     FILE* file2 = fopen("txt3.txt", "r");
     if (file2 == NULL) {
         printf("Ошибка: файл не найден.\n");
-        return 0;
     }
     int found = 0;
     while (fscanf(file2, "%lf", &t) == 1) {
@@ -897,7 +911,6 @@ double maximum()
     fclose(file2);
     if (!found) {
         printf("Файл пуст.\n");
-        return 0;
     }
     return max;
 }
@@ -978,18 +991,21 @@ int idz()
     int k = keybord_input();
     double* mass = (double*)malloc((int)k * sizeof(double));
     if (mass == NULL) {
-        return;
+        return 1;
     }
     double* mass1 = (double*)malloc((int)k * sizeof(double));
     if (mass1 == NULL) {
-        return;
+        return 1;
     }
     puts("Введите значение элементов массива");
     for (int j = 0; j < k; j++) {
         mass[j] = keybord_input();
     }
     for (int i = 0; i < k; i++) {
-        if (i - 1 < 0) {
+        if (k == 1) {
+            mass1[i] = mass[i];
+        }
+        else if (i - 1 < 0) {
             if (mass[i] < mass[i + 1]) {
                 mass1[i] = mass[i];
             }
