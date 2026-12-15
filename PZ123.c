@@ -582,7 +582,12 @@ int h_x_calc()
     case 2:
         printf("Введите xmin и dx\n");
         xmin = keybord_input();
-        dx = keybord_input();
+        do {
+            dx = keybord_input();
+            if (dx == 0) {
+                puts("Введено неверное значение");
+            }
+        } while (dx == 0);
         k = xmin;
         while (i < n) {
             if (odz(k, 'Y') == 0) {
