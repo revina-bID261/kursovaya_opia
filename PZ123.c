@@ -914,7 +914,7 @@ double maximum()
         found = 1;
     }
     fclose(file2);
-    if (!found) {
+    if (found==0) {
         printf("Файл пуст.\n");
     }
     return max;
