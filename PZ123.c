@@ -12,6 +12,8 @@
 #define eps 0.01
 #define GRAPH_HEIGHT 20
 #define GRAPH_WIDTH 60
+#define SCREENW  60
+#define SCREENH  40
 
 typedef double (*TFun)(double);
 
@@ -20,7 +22,7 @@ int odz(double, char);
 double funcY(double);
 double funcV(double);
 int tabulation(TFun, char);
-int graph();
+int graph(double, double, TFun, char);
 int fix_x_calc(TFun, char);
 int h_x_calc(TFun, char);
 double rand_double(double, double);
@@ -40,6 +42,8 @@ int main()
 	int choice3;
 	double x = 0;
 	char l;
+	double x0;
+	double x1;
 	do {
 		puts(" ");
 		printf("=== Меню ===\n");
@@ -84,7 +88,16 @@ int main()
 					tabulation(funcV, l);
 					break;
 				case 3:
-					graph();
+					do {
+						puts("Введите x начальное:");
+						x0 = keybord_input();
+						puts("Введите х конечное:");
+						x1 = keybord_input();
+						if (x0 >= x1) {
+							puts("Введено неверное значение");
+						}
+					} while (x0 >= x1);
+					graph(x0, x1, funcV, l);
 					break;
 				case 4:
 					fix_x_calc(funcV, l);
@@ -140,7 +153,16 @@ int main()
 					tabulation(funcY, l);
 					break;
 				case 3:
-					graph();
+					do {
+						puts("Введите x начальное:");
+						x0 = keybord_input();
+						puts("Введите х конечное:");
+						x1 = keybord_input();
+						if (x0 >= x1) {
+							puts("Введено неверное значение");
+						}
+					} while (x0 >= x1);
+					graph(x0, x1, funcY, l);
 					break;
 				case 4:
 					fix_x_calc(funcY, l);
@@ -221,6 +243,73 @@ double funcV(double x)
 	return v;
 
 }
+
+int graph(double x0, double x1, TFun f, char l)
+{
+	char screen[SCREENW][SCREENH];
+	double x, y[SCREENW];
+	double ymin = 0, ymax = 0;
+	double hx, hy;
+	int i, j;
+	int xz, yz;
+
+	hx = (x1 - x0) / (SCREENW - 1);
+	x = x0;
+	i = 0;
+	do {
+		if (odz(x, l) != 0) {
+			y[i] = f(x); //расчет значений функции для каждой точки поля вывода графика
+			if (y[i] < ymin) ymin = y[i];
+			if (y[i] > ymax) ymax = y[i];
+			i++;
+		}
+		x += hx;
+	} while (i < SCREENW);
+
+	hy = (ymax - ymin) / (SCREENH - 1);
+
+	yz = (int)floor(ymax / hy + 0.5);
+
+	xz = (int)floor((0. - x0) / hx + 0.5);
+
+	//построение осей и заполнение массива отображения пробелами
+
+	for (j = 0;j < SCREENH; ++j)
+
+		for (i = 0;i < SCREENW; ++i) {
+
+			if (j == yz && i == xz) screen[i][j] = '+';
+
+			else if (j == yz) screen[i][j] = '-';
+
+			else if (i == xz) screen[i][j] = '|';
+
+			else screen[i][j] = ' ';
+
+		}
+
+	//определение положения значения функции на поле вывода
+
+	for (i = 0;i < SCREENW; ++i) {
+
+		j = (int)floor((ymax - y[i]) / hy + 0.5);
+
+		screen[i][j] = '*';
+
+	}
+
+	//печать массива символов
+
+	for (j = 0;j < SCREENH; ++j) {
+
+		for (i = 0;i < SCREENW; ++i)  putchar(screen[i][j]);
+
+		putchar('\n');
+
+	}
+
+}
+
 
 int tabulation(TFun r, char l)
 {
@@ -373,178 +462,6 @@ int tabulation(TFun r, char l)
 	printf("\n");
 	free(tablista);
 	free(tablista_2);
-	return 0;
-}
-
-int graph()
-{
-	int choice;
-	double xn, xk, h;
-	int num_points = 0;
-	double* x = NULL;
-	double* y = NULL;
-	int* valid = NULL;
-
-	printf("Построение графика\n");
-	printf("Выберите функцию:\n");
-	printf("1. F1(x) (V)\n");
-	printf("2. F2(x) (Y)\n");
-
-	if (scanf("%d", &choice) != 1 || (choice != 1 && choice != 2)) {
-		printf("Неверный выбор функции.\n");
-		return 1;
-	}
-
-	printf("Введите начальное значение x: ");
-	xn = keybord_input();
-	printf("Введите конечное значение x: ");
-	xk = keybord_input();
-	printf("Введите шаг h: ");
-	h = keybord_input();
-
-	if (h <= 0) {
-		printf("Ошибка: Шаг h должен быть больше 0.\n");
-		return 1;
-	}
-	if (xn >= xk) {
-		printf("Ошибка: Начальное значение x должно быть строго меньше конечного.\n");
-		return 1;
-	}
-
-	num_points = (int)((xk - xn) / h) + 1;
-
-	if (num_points > GRAPH_WIDTH) {
-		num_points = GRAPH_WIDTH;
-		h = (xk - xn) / (num_points - 1);
-	}
-
-	x = (double*)malloc(num_points * sizeof(double));
-	y = (double*)malloc(num_points * sizeof(double));
-	valid = (int*)calloc(num_points, sizeof(int));
-
-	if (x == NULL || y == NULL || valid == NULL) {
-		printf("Ошибка выделения памяти.\n");
-		if (x) free(x);
-		if (y) free(y);
-		if (valid) free(valid);
-		return 1;
-	}
-
-	for (int i = 0; i < num_points; i++) {
-		x[i] = xn + i * h;
-		if (choice == 1) {
-			if (odz(x[i], 'V')) {
-				y[i] = funcV(x[i]);
-				valid[i] = 1;
-			}
-		}
-		else {
-			if (odz(x[i], 'Y')) {
-				y[i] = funcY(x[i]);
-				valid[i] = 1;
-			}
-		}
-	}
-
-	double ymin = 1e308;
-	double ymax = -1e308;
-	int found_valid = 0;
-
-	for (int i = 0; i < num_points; i++) {
-		if (valid[i]) {
-			if (y[i] < ymin) ymin = y[i];
-			if (y[i] > ymax) ymax = y[i];
-			found_valid = 1;
-		}
-	}
-
-	if (!found_valid) {
-		printf("На заданном интервале нет точек, принадлежащих ОДЗ.\n");
-		free(x); free(y); free(valid);
-		return 1;
-	}
-
-	if (fabs(ymax - ymin) < EPSILON) {
-		ymin -= 1.0;
-		ymax += 1.0;
-	}
-
-	printf("\n");
-	if (choice == 1) printf("График функции F1(x) (V):\n");
-	else printf("График функции F2(x) (Y):\n");
-
-	printf("Диапазон X: [%.4f, %.4f], Диапазон Y: [%.4f, %.4f]\n", xn, xk, ymin, ymax);
-	printf("Итоговый шаг: %.4f (точек: %d)\n\n", h, num_points);
-
-	int zero_row = -1;
-	if (ymin <= 0.0 && ymax >= 0.0) {
-		zero_row = (int)(((0.0 - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
-	}
-
-	for (int row = GRAPH_HEIGHT; row >= 0; row--) {
-		double y_level = ymin + (ymax - ymin) * row / GRAPH_HEIGHT;
-		printf("%8.2f |", y_level);
-
-		for (int col = 0; col < num_points; col++) {
-			int drawn = 0;
-
-			if (valid[col]) {
-				int point_row = (int)(((y[col] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
-				if (point_row > GRAPH_HEIGHT) point_row = GRAPH_HEIGHT;
-				if (point_row < 0) point_row = 0;
-
-				if (point_row == row) {
-					printf("*");
-					drawn = 1;
-				}
-				else if (col > 0 && valid[col - 1]) {
-					int prev_row = (int)(((y[col - 1] - ymin) / (ymax - ymin)) * GRAPH_HEIGHT);
-					if (prev_row > GRAPH_HEIGHT) prev_row = GRAPH_HEIGHT;
-					if (prev_row < 0) prev_row = 0;
-
-					int min_r = (prev_row < point_row) ? prev_row : point_row;
-					int max_r = (prev_row > point_row) ? prev_row : point_row;
-
-					if (row >= min_r && row <= max_r) {
-						printf(".");
-						drawn = 1;
-					}
-				}
-			}
-
-			if (!drawn) {
-				if (zero_row == row) {
-					printf("-");
-				}
-				else {
-					printf(" ");
-				}
-			}
-		}
-		printf("\n");
-	}
-
-	printf("         +");
-	for (int col = 0; col < num_points; col++) {
-		printf("-");
-	}
-	printf(">\n");
-
-	printf("         ");
-	printf("%.2f", xn);
-
-	int spaces_needed = num_points - 4;
-	if (spaces_needed < 0) spaces_needed = 0;
-	for (int i = 0; i < spaces_needed; i++) {
-		printf(" ");
-	}
-	if (num_points > 1) {
-		printf("%.2f", xk);
-	}
-	printf("\n");
-	free(x);
-	free(y);
-	free(valid);
 	return 0;
 }
 int fix_x_calc(TFun r, char l)
